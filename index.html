@@ -272,6 +272,12 @@ h2.u.in{background-size:90px 4px}
 .ill .dr{stroke-dasharray:1;stroke-dashoffset:1}
 .ill .fade,.ill .pop{opacity:0}
 .ill.in .dr{animation:dr 1.8s cubic-bezier(.4,.1,.2,1) forwards}
+/* lavagne: clic per ridisegnare */
+svg:has(.dr,.draw){cursor:pointer}
+.ill .im:has(svg .dr){position:relative}
+.ill .im:has(svg .dr)::after{content:'\21BB  clicca per ridisegnare';position:absolute;right:12px;top:10px;font:600 12px var(--fb);letter-spacing:.03em;color:var(--chalk,#fff);background:#0006;padding:4px 10px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+.ill .im:has(svg .dr):hover::after{opacity:.85}
+
 .ill.in .fade{animation:fd .8s ease forwards}.ill.in .pop{animation:pp .6s cubic-bezier(.3,1.6,.5,1) forwards;transform-box:fill-box;transform-origin:center}
 .ill.in .d1{animation-delay:.35s}.ill.in .d2{animation-delay:.7s}.ill.in .d3{animation-delay:1.05s}.ill.in .d4{animation-delay:1.4s}.ill.in .d5{animation-delay:1.9s}
 @keyframes fd{to{opacity:1}}@keyframes pp{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
@@ -659,7 +665,7 @@ function scena(v){
       sp+=`A${r(s)} ${r(s)} 0 0 1 ${r(ex)} ${r(ey)}`;d=(d+1)%4}
     return sv('Rettangolo aureo diviso in quadrati, con la spirale che li attraversa',
       ln('M58 36h244v150.8h-244Z',C,2.5,'dr d0')+ln(sq,C,1.4,'dr d1','opacity=".55"')+ln(sp,G,3.5,'dr d3')+
-      `<g class="spin2"><path d="M180 111l-30 -70M180 111l26 -72" stroke="${A}" stroke-width="3" stroke-linecap="round"/><circle cx="180" cy="111" r="5" fill="${A}"/></g>`+
+      `<g class="dr d3"><path d="M208.8 186.8L102.2 80.2" stroke="${A}" stroke-width="2.2" stroke-dasharray="6 5" stroke-linecap="round"/><circle cx="208.8" cy="186.8" r="4.5" fill="${A}"/><circle cx="102.2" cy="80.2" r="3" fill="${A}"/><text x="146" y="124" fill="${A}" font-family="Caveat,cursive" font-size="20" font-style="italic">r</text><text x="200" y="204" fill="${A}" font-family="Caveat,cursive" font-size="16">O</text></g>`+
       tx(180,222,'φ = (1 + √5) / 2 ≈ 1,618',G,22));
   }
   if(v==='scuola'){
@@ -1010,6 +1016,9 @@ function fxList(tag){const top=[...fxEd.children].find(c=>c.tagName==='UL'||c.ta
   const box=document.createElement('div');box.append(...fxEd.childNodes);const parts=box.innerHTML.split(/<br\s*\/?>|<\/?(?:div|p)[^>]*>|\n/i).map(x=>x.trim()).filter(Boolean);
   const l=document.createElement(tag.toLowerCase());parts.forEach(h=>{const li=document.createElement('li');li.innerHTML=h;l.append(li)});fxEd.replaceChildren(l)}
 document.addEventListener('mousedown',e=>{if(e.target.closest?.('.fmt button'))e.preventDefault()});
+document.addEventListener('click',e=>{if(editing&&!preview)return;const sv=e.target.closest?.('svg');if(!sv||!sv.querySelector('.dr,.draw'))return;
+  const host=sv.closest('.ill')||sv.closest('.rv');if(host){host.classList.remove('in');void host.offsetWidth;host.classList.add('in','on')}
+  sv.querySelectorAll('.dr,.draw').forEach(p=>{p.style.animation='none';void p.getBoundingClientRect();p.style.animation=''})});
 document.addEventListener('click',e=>{const b=e.target.closest?.('.fmt [data-fx]');if(!b)return;e.stopPropagation();fxExec(b.dataset.fx)},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('.fmt'))return;e.stopPropagation();const v=t.value;
   if(t.id==='fx-font'){fxExec('fontName',v||'inherit')}else if(t.id==='fx-size'&&v){fxExec('fontSize',v)}else if(t.id==='fx-lh'&&v){fxExec('lineHeight',v)}else if(t.id==='fx-color'){fxExec('foreColor',v)}else if(t.id==='fx-hl'){fxExec('hiliteColor',v)}
